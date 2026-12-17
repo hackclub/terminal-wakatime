@@ -232,6 +232,21 @@ func TestDetectProject(t *testing.T) {
 	if result != "my-project" {
 		t.Errorf("Expected 'my-project', got '%s'", result)
 	}
+
+	// .wakatime-project names the project, even above a nearer .git folder
+	os.WriteFile(filepath.Join(tempDir, ".wakatime-project"), []byte("Grepship\nmain\n"), 0644)
+	os.MkdirAll(filepath.Join(projectDir, ".git"), 0755)
+	result = tracker.detectProject(testFile)
+	if result != "Grepship" {
+		t.Errorf("Expected 'Grepship', got '%s'", result)
+	}
+
+	// An empty .wakatime-project uses its folder name
+	os.WriteFile(filepath.Join(tempDir, ".wakatime-project"), []byte("\n"), 0644)
+	result = tracker.detectProject(testFile)
+	if result != filepath.Base(tempDir) {
+		t.Errorf("Expected '%s', got '%s'", filepath.Base(tempDir), result)
+	}
 }
 
 func TestTrackFile(t *testing.T) {

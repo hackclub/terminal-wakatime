@@ -412,6 +412,20 @@ func (t *Tracker) detectProject(filePath string) string {
 		dir = filepath.Dir(filePath)
 	}
 
+	// Like wakatime-cli, a .wakatime-project file names the project and wins
+	// over every other marker. An empty first line means the folder name.
+	for d := dir; ; d = filepath.Dir(d) {
+		if data, err := os.ReadFile(filepath.Join(d, ".wakatime-project")); err == nil {
+			if name := strings.TrimSpace(strings.SplitN(string(data), "\n", 2)[0]); name != "" {
+				return name
+			}
+			return filepath.Base(d)
+		}
+		if filepath.Dir(d) == d {
+			break
+		}
+	}
+
 	// Look for project indicators
 	projectFiles := []string{
 		".git",
